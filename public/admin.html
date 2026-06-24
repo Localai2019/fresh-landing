@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waitlist — Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f7fa;
+      color: #1a1d23;
+      min-height: 100vh;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logo { font-size: 17px; font-weight: 700; color: #2563eb; }
+    .actions { display: flex; gap: 10px; align-items: center; }
+    .btn-export {
+      padding: 8px 18px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-export:hover { background: #1d4ed8; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 36px 40px; }
+    @media (max-width: 600px) { .container { padding: 24px 16px; } header { padding: 16px 20px; } }
+
+    .stats { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    .stat {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 18px 24px;
+      min-width: 140px;
+    }
+    .stat .label { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+    .stat .value { font-size: 28px; font-weight: 700; color: #111827; }
+
+    .table-wrap {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 6px rgba(0,0,0,.05);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead th {
+      background: #f9fafb;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid #f3f4f6; transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafbff; }
+    td { padding: 13px 16px; color: #374151; vertical-align: top; }
+    td.name { font-weight: 500; color: #111827; white-space: nowrap; }
+    td.msg { max-width: 240px; color: #6b7280; font-size: 13px; line-height: 1.45; }
+    td.date { white-space: nowrap; color: #9ca3af; font-size: 13px; }
+
+    .empty { text-align: center; padding: 60px 20px; color: #9ca3af; font-size: 15px; }
+    .loading { text-align: center; padding: 60px; color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="logo">✦ YourProduct — Waitlist Admin</span>
+    <div class="actions">
+      <a class="btn-export" href="/api/entries.csv" download>⬇ Export CSV</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Total signups</div>
+        <div class="value" id="count">—</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="loading" id="loading">Loading…</div>
+      <table id="table" style="display:none">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Message</th>
+            <th>Signed up</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" style="display:none">No signups yet.</div>
+    </div>
+  </div>
+
+  <script>
+    function fmt(iso) {
+      const d = new Date(iso);
+      return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    (async () => {
+      try {
+        const res = await fetch('/api/entries');
+        const data = await res.json();
+        const entries = data.entries || [];
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('count').textContent = entries.length;
+
+        if (!entries.length) {
+          document.getElementById('empty').style.display = 'block';
+          return;
+        }
+
+        const tbody = document.getElementById('tbody');
+        entries.forEach((e, i) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${entries.length - i}</td>
+            <td class="name">${esc(e.first_name)} ${esc(e.last_name)}</td>
+            <td><a href="mailto:${esc(e.email)}" style="color:#2563eb;text-decoration:none">${esc(e.email)}</a></td>
+            <td>${esc(e.phone)}</td>
+            <td class="msg">${esc(e.message) || '<span style="color:#d1d5db">—</span>'}</td>
+            <td class="date">${fmt(e.created_at)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById('table').style.display = 'table';
+      } catch {
+        document.getElementById('loading').textContent = 'Failed to load data.';
+      }
+    })();
+  </script>
+</body>
+</html>

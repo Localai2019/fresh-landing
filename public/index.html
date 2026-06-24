@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join the Waitlist</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f7fa;
+      color: #1a1d23;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Top bar ── */
+    header {
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border-bottom: 1px solid #e8eaee;
+    }
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2563eb;
+      letter-spacing: -.01em;
+    }
+
+    /* ── Main layout ── */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 60px 40px;
+      gap: 64px;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      main { grid-template-columns: 1fr; padding: 40px 24px; gap: 40px; }
+      header { padding: 18px 24px; }
+    }
+
+    /* ── Left: copy ── */
+    .copy .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #2563eb;
+      background: #eff4ff;
+      border: 1px solid #c7d9ff;
+      border-radius: 999px;
+      padding: 5px 14px;
+      margin-bottom: 24px;
+    }
+    .copy h1 {
+      font-size: clamp(28px, 4.5vw, 44px);
+      line-height: 1.13;
+      letter-spacing: -.025em;
+      color: #111827;
+      margin-bottom: 18px;
+    }
+    .copy h1 span { color: #2563eb; }
+    .copy p {
+      font-size: 17px;
+      color: #4b5563;
+      line-height: 1.65;
+      max-width: 44ch;
+      margin-bottom: 32px;
+    }
+    .perks { list-style: none; display: grid; gap: 14px; }
+    .perks li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      color: #374151;
+    }
+    .perks li .icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: #eff4ff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+
+    /* ── Right: form card ── */
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+    }
+    .card-head { margin-bottom: 26px; }
+    .card-head h2 { font-size: 20px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+    .card-head p  { font-size: 14px; color: #6b7280; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 460px) { .row { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 16px; }
+    label  { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+
+    input, textarea {
+      width: 100%;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #111827;
+      background: #fafafa;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+      outline: none;
+    }
+    input::placeholder, textarea::placeholder { color: #9ca3af; }
+    input:focus, textarea:focus {
+      border-color: #2563eb;
+      background: #fff;
+      box-shadow: 0 0 0 3.5px rgba(37,99,235,.12);
+    }
+    input.err, textarea.err { border-color: #ef4444; }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .errmsg { font-size: 12px; color: #ef4444; margin-top: 5px; min-height: 1px; }
+
+    .btn {
+      width: 100%;
+      margin-top: 4px;
+      padding: 13px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .08s, opacity .15s;
+      letter-spacing: -.01em;
+    }
+    .btn:hover  { background: #1d4ed8; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .footer-note { font-size: 12px; color: #9ca3af; text-align: center; margin-top: 14px; line-height: 1.5; }
+
+    /* ── Success state ── */
+    .success {
+      display: none;
+      text-align: center;
+      padding: 16px 8px;
+    }
+    .success.show { display: block; }
+    .success-icon {
+      width: 60px; height: 60px;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px;
+      font-size: 26px;
+    }
+    .success h2 { font-size: 20px; color: #065f46; margin-bottom: 8px; }
+    .success p  { font-size: 15px; color: #6b7280; line-height: 1.55; }
+    form.hide { display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="logo">✦ YourProduct</span>
+  </header>
+
+  <main>
+    <!-- Left copy -->
+    <section class="copy">
+      <span class="tag">🚀 Coming soon</span>
+      <h1>Something <span>new</span> is on its way.</h1>
+      <p>We're building something you'll love. Be the first to get access — join the waitlist and we'll reach out personally when we're ready.</p>
+      <ul class="perks">
+        <li><span class="icon">🎯</span> Priority early access before the public launch</li>
+        <li><span class="icon">💬</span> Direct line to the founding team</li>
+        <li><span class="icon">🔒</span> Your details are kept private — no spam, ever</li>
+      </ul>
+    </section>
+
+    <!-- Right form card -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Join the waitlist</h2>
+        <p>Takes under 30 seconds. We'll be in touch soon.</p>
+      </div>
+
+      <form id="form" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="firstName">First name</label>
+            <input id="firstName" type="text" autocomplete="given-name" placeholder="Jane" maxlength="100" />
+            <div class="errmsg" id="err-firstName"></div>
+          </div>
+          <div class="field">
+            <label for="lastName">Last name</label>
+            <input id="lastName" type="text" autocomplete="family-name" placeholder="Doe" maxlength="100" />
+            <div class="errmsg" id="err-lastName"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="email" placeholder="jane@example.com" maxlength="200" />
+          <div class="errmsg" id="err-email"></div>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" type="tel" autocomplete="tel" placeholder="+1 555 000 1234" maxlength="40" />
+          <div class="errmsg" id="err-phone"></div>
+        </div>
+
+        <div class="field">
+          <label for="message">Message <span style="color:#9ca3af;font-weight:400">(optional)</span></label>
+          <textarea id="message" placeholder="Tell us a bit about yourself or what you're looking for…" maxlength="1000"></textarea>
+        </div>
+
+        <button class="btn" type="submit" id="submitBtn">Join the waitlist →</button>
+        <p class="footer-note">By submitting, you agree to be contacted about early access. No spam.</p>
+      </form>
+
+      <div class="success" id="success">
+        <div class="success-icon">✓</div>
+        <h2>You're on the list!</h2>
+        <p>We've saved your details and will reach out personally when we're ready to let you in.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form      = document.getElementById('form');
+    const success   = document.getElementById('success');
+    const submitBtn = document.getElementById('submitBtn');
+    const EMAIL_RE  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const FIELDS    = ['firstName','lastName','email','phone'];
+
+    function setErr(field, msg) {
+      const el  = document.getElementById('err-' + field);
+      const inp = document.getElementById(field);
+      if (el)  el.textContent = msg || '';
+      if (inp) inp.classList.toggle('err', !!msg);
+    }
+    function clearAll() { FIELDS.forEach(f => setErr(f, '')); }
+
+    function validate(v) {
+      const e = {};
+      if (!v.firstName) e.firstName = 'First name is required.';
+      if (!v.lastName)  e.lastName  = 'Last name is required.';
+      if (!v.email)               e.email = 'Email is required.';
+      else if (!EMAIL_RE.test(v.email)) e.email = 'Enter a valid email address.';
+      if (!v.phone)                              e.phone = 'Phone is required.';
+      else if (v.phone.replace(/\D/g,'').length < 7) e.phone = 'Enter a valid phone number.';
+      return e;
+    }
+
+    FIELDS.forEach(f => document.getElementById(f).addEventListener('input', () => setErr(f, '')));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (submitBtn.disabled) return;
+      clearAll();
+
+      const values = {
+        firstName : form.firstName.value.trim(),
+        lastName  : form.lastName.value.trim(),
+        email     : form.email.value.trim(),
+        phone     : form.phone.value.trim(),
+        message   : form.message.value.trim(),
+      };
+
+      const errs = validate(values);
+      if (Object.keys(errs).length) {
+        Object.entries(errs).forEach(([f, m]) => setErr(f, m));
+        const first = FIELDS.find(f => errs[f]);
+        if (first) document.getElementById(first).focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting…';
+
+      try {
+        const res  = await fetch('/api/signup', {
+          method  : 'POST',
+          headers : { 'Content-Type': 'application/json' },
+          body    : JSON.stringify(values),
+        });
+        let data = {};
+        try { data = await res.json(); } catch {}
+
+        if (!res.ok) {
+          if (data.errors) Object.entries(data.errors).forEach(([f,m]) => setErr(f, m));
+          else setErr('email', data.error || 'Something went wrong. Please try again.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Join the waitlist →';
+          return;
+        }
+
+        form.classList.add('hide');
+        success.classList.add('show');
+      } catch {
+        setErr('email', 'Network error. Check your connection and try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Join the waitlist →';
+      }
+    });
+  </script>
+</body>
+</html>
